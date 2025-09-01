@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard Facebook Search</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <h1>Dashboard từ khóa Facebook Search trên Social-Searcher</h1>
+    <div class="sub">Nhập nhiều từ khóa (mỗi dòng một từ). Sau đó bấm <strong>Tạo danh sách</strong>.</div>
+
+    <form action="/search" method="post">
+      <textarea name="keywords" placeholder="Ví dụ:\ncafe 23 nguyễn thị định tuyển dụng\ncafe 45 trung hòa tuyển dụng\n"><%= keywords.join("\n") %></textarea>
+      <div class="controls">
+        <button class="btn" type="submit">Tạo danh sách</button>
+        <a href="/" class="btn red">Xóa hết</a>
+      </div>
+    </form>
+
+    <div class="list">
+      <% if (urls.length === 0) { %>
+        <div class="empty">Chưa có từ khóa. Nhập vào rồi bấm <b>Tạo danh sách</b>.</div>
+      <% } else { %>
+        <% urls.forEach(item => { %>
+          <div class="link-item">
+            <b><%= item.keyword %></b><br>
+            <a href="<%= item.url %>" target="_blank"><%= item.url %></a>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>

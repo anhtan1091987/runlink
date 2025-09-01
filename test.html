@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Social-Searcher Facebook Multi Keyword Dashboard</title>
+  <style>
+    body{margin:0;background:#0a1020;color:#e7ebf3;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+    .wrap{max-width:1000px;margin:24px auto;padding:0 16px;}
+    h1{font-size:22px;margin:0;font-weight:700}
+    .sub{color:#9aa3b2;font-size:13px}
+    textarea{width:100%;min-height:120px;resize:vertical;background:#0b1220;color:#e7ebf3;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;font-size:14px;}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .btn{padding:10px 14px;border-radius:12px;border:0;background:#2563eb;color:#fff;cursor:pointer;font-weight:600}
+    .btn:hover{filter:brightness(1.1)}
+    .list{margin-top:18px;}
+    .link-item{background:#0b1220;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px;margin-bottom:8px}
+    .link-item a{color:#6aa6ff;text-decoration:none;word-break:break-all}
+    .link-item a:hover{text-decoration:underline}
+    .empty{border:1px dashed rgba(255,255,255,.15);border-radius:12px;padding:18px;text-align:center;color:#9aa3b2}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Dashboard từ khóa Facebook Search trên Social‑Searcher</h1>
+    <div class="sub">Nhập nhiều từ khóa (mỗi dòng một từ). Bấm <strong>Tạo danh sách</strong> để hiện link tìm kiếm. Sau đó có thể chuột phải vào danh sách → <em>Mở tất cả</em>.</div>
+
+    <textarea id="kw" placeholder="Ví dụ:\ncafe 23 nguyễn thị định tuyển dụng\ncafe 45 trung hòa tuyển dụng\n" spellcheck="false"></textarea>
+    <div class="controls">
+      <button class="btn" id="build">Tạo danh sách</button>
+      <button class="btn" id="clear" style="background:#ef4444">Xóa hết</button>
+    </div>
+
+    <div id="list" class="list">
+      <div class="empty">Chưa có từ khóa. Dán danh sách và bấm <b>Tạo danh sách</b>.</div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s)=>document.querySelector(s);
+
+    function buildSSUrl(q){
+      return `https://www.social-searcher.com/facebook-search/?q=${encodeURIComponent(q)}`;
+    }
+
+    function parseKeywords(raw){
+      return raw.split(/\n|,/).map(s=>s.trim()).filter(Boolean);
+    }
+
+    $('#build').addEventListener('click', ()=>{
+      const kws = parseKeywords($('#kw').value);
+      const list = $('#list');
+      list.innerHTML = '';
+      if(!kws.length){ list.innerHTML = '<div class="empty">Hãy nhập ít nhất 1 từ khóa.</div>'; return; }
+      const ul = document.createElement('div');
+      kws.forEach(k=>{
+        const url = buildSSUrl(k);
+        const item = document.createElement('div');
+        item.className = 'link-item';
+        item.innerHTML = `<b>${k}</b><br><a href="${url}" target="_blank">${url}</a>`;
+        ul.appendChild(item);
+      });
+      list.appendChild(ul);
+      localStorage.setItem('ssk_keywords_fb', JSON.stringify(kws));
+    });
+
+    $('#clear').addEventListener('click', ()=>{
+      $('#kw').value='';
+      $('#list').innerHTML = '<div class="empty">Đã xóa. Dán danh sách mới và bấm <b>Tạo danh sách</b>.</div>';
+      localStorage.removeItem('ssk_keywords_fb');
+    });
+
+    (function(){
+      try{
+        const kws = JSON.parse(localStorage.getItem('ssk_keywords_fb')||'[]');
+        if(kws.length){ $('#kw').value = kws.join('\n'); }
+      }catch(e){}
+    })();
+  </script>
+</body>
+</html>

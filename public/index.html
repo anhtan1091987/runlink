@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Social-Searcher Facebook Multi Keyword Dashboard</title>
+  <style>
+    body{margin:0;background:#0a1020;color:#e7ebf3;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+    .wrap{max-width:1000px;margin:24px auto;padding:0 16px;}
+    h1{font-size:22px;margin:0;font-weight:700}
+    .sub{color:#9aa3b2;font-size:13px}
+    textarea{width:100%;min-height:120px;resize:vertical;background:#0b1220;color:#e7ebf3;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;font-size:14px;}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .btn{padding:10px 14px;border-radius:12px;border:0;background:#2563eb;color:#fff;cursor:pointer;font-weight:600}
+    .btn:hover{filter:brightness(1.1)}
+    .list{margin-top:18px;}
+    .results{margin-top:20px;}
+    table{width:100%;border-collapse:collapse;margin-top:12px;}
+    th,td{border:1px solid #444;padding:8px;text-align:left}
+    th{background:#1c2538}
+    a{color:#6aa6ff;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Dashboard từ khóa Facebook Search trên Social-Searcher</h1>
+    <div class="sub">Nhập nhiều từ khóa (mỗi dòng một từ). Bấm <strong>Tạo danh sách</strong> để hiện link tìm kiếm hoặc <strong>Lấy kết quả</strong> để xem 10 kết quả đầu tiên.</div>
+
+    <textarea id="kw" placeholder="Ví dụ:\ncafe 23 nguyễn thị định tuyển dụng\ncafe 45 trung hòa tuyển dụng\n" spellcheck="false"></textarea>
+    <div class="controls">
+      <button class="btn" id="build">Tạo danh sách</button>
+      <button class="btn" id="fetch">Lấy kết quả</button>
+      <button class="btn" id="clear" style="background:#ef4444">Xóa hết</button>
+    </div>
+
+    <div id="list" class="list"></div>
+    <div class="results">
+      <table id="resultTable" style="display:none;">
+        <thead>
+          <tr><th>Từ khóa</th><th>Tiêu đề</th><th>Link</th><th>Mô tả</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s)=>document.querySelector(s);
+
+    function buildSSUrl(q){
+      return `https://www.social-searcher.com/facebook-search/?q=${encodeURIComponent(q)}`;
+    }
+
+    function parseKeywords(raw){
+      return raw.split(/\n|,/).map(s=>s.trim()).filter(Boolean);
+    }
+
+    $('#build').addEventListener('click', ()=>{
+      const kws = parseKeywords($('#kw').value);
+      const list = $('#list');
+      list.innerHTML = '';
+      if(!kws.length){ list.innerHTML = '<div>Hãy nhập ít nhất 1 từ khóa.</div>'; return; }
+      kws.forEach(k=>{
+        const url = buildSSUrl(k);
+        const item = document.createElement('div');
+        item.innerHTML = `<b>${k}</b><br><a href="${url}" target="_blank">${url}</a>`;
+        list.appendChild(item);
+      });
+      localStorage.setItem('ssk_keywords_fb', JSON.stringify(kws));
+    });
+
+    $('#fetch').addEventListener('click', async ()=>{
+      const kws = parseKeywords($('#kw').value);
+      const table = $('#resultTable');
+      const tbody = table.querySelector('tbody');
+      tbody.innerHTML = '';
+      if(!kws.length){ alert("Nhập từ khóa trước đã!"); return; }
+      table.style.display = 'table';
+
+      for(const k of kws){
+        const res = await fetch(`/api/search?q=${encodeURIComponent(k)}`);
+        const data = await res.json();
+        if(data.length){
+          data.forEach(r=>{
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${k}</td><td>${r.title}</td><td><a href="${r.link}" target="_blank">Link</a></td><td>${r.snippet}</td>`;
+            tbody.appendChild(tr);
+          });
+        }else{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${k}</td><td colspan="3">Không có dữ liệu</td>`;
+          tbody.appendChild(tr);
+        }
+      }
+    });
+
+    $('#clear').addEventListener('click', ()=>{
+      $('#kw').value='';
+      $('#list').innerHTML = '';
+      $('#resultTable').style.display='none';
+      localStorage.removeItem('ssk_keywords_fb');
+    });
+
+    (function(){
+      try{
+        const kws = JSON.parse(localStorage.getItem('ssk_keywords_fb')||'[]');
+        if(kws.length){ $('#kw').value = kws.join('\n'); }
+      }catch(e){}
+    })();
+  </script>
+</body>
+</html>
